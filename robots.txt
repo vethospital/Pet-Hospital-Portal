@@ -1,0 +1,8 @@
+# robots.txt
+User-agent: *
+Allow: /
+Disallow: /backend/
+Disallow: /admin/
+Disallow: /api.php
+
+Sitemap: http://guanwang.pet/sitemap.xml

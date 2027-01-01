@@ -1,0 +1,13 @@
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /
+
+# 详情页：/{type}/{id}.html -> detail.php?type={type}&id={id}
+RewriteRule ^(service|case|doctor|news)/([0-9]+)\.html$ detail.php?type=$1&id=$2 [L,QSA]
+
+# 列表分页：/{name}-{page}.html
+RewriteRule ^(services|cases|news)-([0-9]+)\.html$ $1.php?page=$2 [L,QSA]
+
+# 栏目页：/{name}.html
+RewriteRule ^(index|about|services|cremation|cases|doctors|news|reviews|jobs|contact|time)\.html$ $1.php [L,QSA]
+</IfModule>
