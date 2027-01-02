@@ -1,6 +1,12 @@
 # 宠物诊所/宠物医院官网
 
-基于 **PHP 7.4 + MySQL 5.7** 的宠物诊所/宠物医院官方网站，前后台一体，无第三方框架依赖。包含官网展示、在线预约、留言咨询、客户评价、简历投递、宠物殡葬、内容管理、消息提醒、SEO 与百度推送、AI 智能客服、AI 文章发布及社交分享等能力。全站配图为统一 3D 卡通风格原创插画（二维码除外）。
+> 当前版本：**v1.2.0**（更新记录见文末第 8 节）
+
+## 项目简介 / Overview
+
+**中文**：基于 **PHP 7.4 + MySQL 5.7** 的宠物诊所/宠物医院官方网站，前后台一体，无需 Composer 与第三方框架依赖，上传即可运行。包含官网展示、在线预约、留言咨询、客户评价、简历投递、宠物殡葬、内容管理、消息提醒、SEO 与百度推送、AI 智能客服、AI 文章发布及社交分享等能力。全站配图为统一 3D 卡通风格原创插画（二维码除外）。
+
+**English**: A self-contained official website for pet clinics and animal hospitals built with **PHP 7.4 + MySQL 5.7**, combining a public portal and an admin panel with no Composer or third-party framework dependencies. It includes service showcase, online appointments, inquiries, customer reviews, job applications, pet cremation pages, content management, notifications, SEO with Baidu push, AI-powered customer service and article generation, and social sharing. All site illustrations are original 3D cartoon-style artwork (except QR codes).
 
 ---
 
@@ -248,19 +254,19 @@ php install.php \
 
 ## 8. 更新记录
 
-### 2027-01-02
+### v1.2.0（2027-01-02）
 
 - 新增后台「AI 文章发布」：DeepSeek 一键生成标题/摘要/正文，WangEditor 内编辑后可直接发布到「信息资讯」或存为隐藏草稿；正文白名单过滤净化入库
 - 修复 AI 文章发布页正文编辑器不显示的问题（WangEditor 加载时机与初始化选择器）
 - 后台「上传图片」按钮样式优化：虚线框改为实色主题按钮，输入框限宽、按钮紧贴排列，全后台统一生效
 
-### 2027-01-01
+### v1.1.0（2027-01-01）
 
 - 页脚「分享本页」改为「友情链接」，后台「站点设置 → 联系方式与页脚」可配置（每行 `名称|网址`，留空隐藏）
 - 全站图文一致性排查修复：设备与环境 4 张、首页轮播 3 张、专家案例 6 张、资讯封面 5 张、服务配图 1 张、内页横幅 4 张（含首页预约 CTA 与殡葬页同图问题）全部按标题重绘为统一 3D 卡通风格
 - 「发展历程」改为横向轮播（参考 cloud.ackpet.com），支持箭头翻页与响应式，修复点击箭头溢出
 
-### 2026-12-25
+### v1.0.0（2026-12-25）
 
 - 全站接入社交分享：Open Graph / Twitter Card / canonical，页脚分享与 OG 缩略图后台可配
 - 安装程序重写为四步向导（Web + CLI），支持空白/演示双模式与自定义管理员
