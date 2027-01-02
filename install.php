@@ -1,6 +1,6 @@
 <?php
 /**
- * 爱宠康宠物诊所官网 · 单文件一键安装程序
+ * 宠物诊所/宠物医院官网 · 单文件一键安装程序
  * ------------------------------------------------------------------
  * 用法一（浏览器）：
  *   1) 把站点文件（或安装包 zip）上传到网站根目录，并确保本文件 install.php 位于根目录；
@@ -1237,7 +1237,7 @@ function ins_page_start($title)
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title><?php echo ins_h($title); ?> - 爱宠康宠物诊所官网安装程序</title>
+<title><?php echo ins_h($title); ?> - 宠物诊所/宠物医院官网安装程序</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#1f2937;background:#f1f5f9;line-height:1.6}
@@ -1351,7 +1351,7 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang 
   <div class="ins-top-in">
     <div class="ins-brand">
       <span>宠</span>
-      <div>爱宠康宠物诊所官网<small>ONE-CLICK INSTALLER</small></div>
+      <div>宠物诊所/宠物医院官网<small>ONE-CLICK INSTALLER</small></div>
     </div>
     <div class="ins-top-meta">单文件安装程序 v<?php echo INS_VERSION; ?> · PHP 7.4+ / MySQL 5.7+</div>
   </div>
