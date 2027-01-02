@@ -17,6 +17,7 @@ $groups = array(
         array('key' => 'cases',     'name' => '专家案例',   'url' => '/backend/module.php?m=cases'),
         array('key' => 'doctors',   'name' => '医生风采',   'url' => '/backend/module.php?m=doctors'),
         array('key' => 'news',      'name' => '信息资讯',   'url' => '/backend/module.php?m=news'),
+        array('key' => 'aiarticle', 'name' => 'AI 文章发布', 'url' => '/backend/module.php?m=aiarticle'),
         array('key' => 'jobs',      'name' => '人才招聘',   'url' => '/backend/module.php?m=jobs'),
         array('key' => 'about',     'name' => '关于我们',   'url' => '/backend/module.php?m=about'),
         array('key' => 'cremation', 'name' => '宠物殡葬',   'url' => '/backend/module.php?m=cremation'),

@@ -134,9 +134,11 @@ img{max-width:100%}
 .editor-bar button{border:1px solid #D9DEE6;background:#fff;border-radius:3px;padding:2px 9px;font-size:12px;cursor:pointer}
 .editor-bar button:hover{border-color:var(--pri);color:var(--pri)}
 .rich-editor{border:0 !important;border-radius:0 !important;box-shadow:none !important;resize:vertical}
-.image-field{display:flex;gap:8px;align-items:center}
-.img-upload-btn{background:var(--pri-soft);color:var(--pri);border:1px dashed var(--pri-border);border-radius:5px;padding:7px 14px;cursor:pointer;font-size:12.5px;white-space:nowrap;font-weight:600}
-.img-upload-btn:hover{background:var(--pri-soft);filter:brightness(.96)}
+.image-field{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.image-field .img-url{flex:1;min-width:0;max-width:520px}
+.img-upload-btn{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 18px;border:0;border-radius:6px;background:var(--pri);color:#fff;font-size:12.5px;font-weight:500;white-space:nowrap;cursor:pointer;transition:background-color .2s}
+.img-upload-btn:hover{background:var(--pri-d);color:#fff}
+.img-upload-btn:active{opacity:.85}
 .img-preview{margin-top:8px}
 .img-preview img{height:70px;border-radius:4px;border:1px solid var(--border)}
 .img-preview span{font-size:12px;color:#AAA}
@@ -312,8 +314,8 @@ body{font-family:"Helvetica Neue",Helvetica,"PingFang SC","Hiragino Sans GB","Mi
 .op-btn:hover{color:color-mix(in srgb,var(--pri) 80%,#fff);background:var(--pri-soft);text-decoration:none}
 .op-btn.danger{color:var(--el-color-danger)}
 .op-btn.danger:hover{color:#F78989;background:#FEF0F0}
-.img-upload-btn{display:inline-flex;align-items:center;height:36px;padding:0 15px;border:1px dashed var(--el-border-base);border-radius:var(--el-radius);background:#fff;color:var(--el-text-regular);font-size:12px;font-weight:500;white-space:nowrap;cursor:pointer;transition:border-color .2s,color .2s,background-color .2s}
-.img-upload-btn:hover{border-color:var(--pri);color:var(--pri);background:var(--pri-soft);filter:none}
+.img-upload-btn{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 18px;border:0;border-radius:6px;background:var(--pri);color:#fff;font-size:12.5px;font-weight:500;white-space:nowrap;cursor:pointer;transition:background-color .2s,opacity .2s}
+.img-upload-btn:hover{background:var(--pri-d);color:#fff;filter:none}
 .editor-bar{background:#F5F7FA;border-bottom:1px solid var(--el-border-lighter);padding:6px 8px;gap:6px}
 .editor-bar button{display:inline-flex;align-items:center;height:24px;padding:0 8px;border:1px solid var(--el-border-base);border-radius:3px;background:#fff;color:var(--el-text-regular);font-size:12px;line-height:1;cursor:pointer;transition:border-color .2s,color .2s,background-color .2s}
 .editor-bar button:hover{border-color:var(--pri);color:var(--pri);background:var(--pri-soft)}

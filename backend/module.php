@@ -55,13 +55,15 @@ if ($mod === 'config') {
         'douyin' => '抖音账号', 'douyin_qr' => '抖音二维码',
         'xiaohongshu' => '小红书账号', 'xiaohongshu_qr' => '小红书二维码',
         'weibo' => '微博账号', 'weibo_qr' => '微博二维码',
+        'friend_links' => '友情链接',
         'icp' => 'ICP备案号', 'police_record' => '公安备案号', 'police_code' => '公安备案编号（纯数字）', 'stat_pets' => '累计服务爱宠数', 'stat_doctors' => '医护团队人数',
         'stat_years' => '成立年限', 'stat_satisfaction' => '宠主满意度(%)',
         'site_theme' => '主题配色',
     );
     $cfg_select = array();
     $cfg_password = array();
-    $cfg_full = array('about_intro','hero_subtitle','address','business_hours','logo','og_image');
+    $cfg_full = array('about_intro','hero_subtitle','address','business_hours','logo','og_image','friend_links');
+    $cfg_textarea = array('friend_links');
     $cfg_ph = array(
         'icp' => '如：黔ICP备2022000000号-1',
         'police_record' => '如：贵公网安备52011302004984号',
@@ -79,7 +81,12 @@ if ($mod === 'config') {
         'weibo_qr' => '显示在页脚微博图标悬浮层；留空使用默认二维码图片，也可上传新的正方形二维码图',
         'police_record' => '页脚显示的完整备案文字；留空则不显示公安备案信息',
         'police_code' => '纯数字编号，用于生成公安备案查询链接；留空时将尝试从上方备案号中自动提取数字',
+        'friend_links' => '显示在页脚「友情链接」一行；每行一条，格式：名称|网址，如：波奇网|https://www.boqii.com，网址可留空只显示名称',
     );
+    /* 兼容已安装站点：首次进入站点设置时补齐友情链接配置项 */
+    if (!fetch_one('SELECT 1 FROM site_config WHERE cfg_key=?', array('friend_links'))) {
+        db_insert('site_config', array('cfg_key' => 'friend_links', 'cfg_value' => "中国兽医协会|https://www.cvma.org.cn\n波奇网|https://www.boqii.com\n狗民网|https://www.goumin.com", 'cfg_group' => 'contact', 'sort' => 14));
+    }
     /* 兼容已安装站点：首次进入站点设置时补齐社交分享默认缩略图配置项 */
     if (!fetch_one('SELECT 1 FROM site_config WHERE cfg_key=?', array('og_image'))) {
         db_insert('site_config', array('cfg_key' => 'og_image', 'cfg_value' => '', 'cfg_group' => 'basic', 'sort' => 7));
@@ -167,6 +174,9 @@ if ($mod === 'config') {
               <?php endif; ?>
             <?php elseif (in_array($ck, array('about_intro','hero_subtitle'), true)): ?>
             <textarea name="cfg[<?php echo e($ck); ?>]" rows="3"><?php echo e($c['cfg_value']); ?></textarea>
+            <?php elseif (isset($cfg_textarea[$ck])): ?>
+            <textarea name="cfg[<?php echo e($ck); ?>]" rows="4"<?php echo ($cfg_ph[$ck] ?? '') !== '' ? ' placeholder="' . e($cfg_ph[$ck]) . '"' : ''; ?>><?php echo e($c['cfg_value']); ?></textarea>
+            <?php if (!empty($cfg_tips[$ck])): ?><small class="field-tip"><?php echo e($cfg_tips[$ck]); ?></small><?php endif; ?>
             <?php elseif (isset($cfg_select[$ck])): ?>
             <select name="cfg[<?php echo e($ck); ?>]">
               <?php foreach ($cfg_select[$ck] as $ok => $ov): ?>
@@ -954,6 +964,261 @@ if ($mod === 'linkpush') {
 }
 
 /* ============ AI 智能客服（DeepSeek） ============ */
+/* ============ AI 文章发布 ============ */
+if ($mod === 'aiarticle') {
+    require_once __DIR__ . '/../includes/ai.php';
+    $admin_title = 'AI 文章发布';
+    $acfg = ai_get_config();
+    $ready = $acfg['enabled'] && $acfg['api_key'] !== '';
+    $cat_opts = category_options('news', array('诊所动态' => '诊所动态', '养宠科普' => '养宠科普'));
+    $styles = ai_article_styles();
+    ?>
+    <div class="page-head">
+      <div>
+        <h1>AI 文章发布</h1>
+        <p>接入 DeepSeek 大模型一键生成资讯文章，可直接保存草稿或发布到官网「信息资讯」栏目；API Key 仅保存在服务端。</p>
+      </div>
+    </div>
+
+    <?php if (!$ready): ?>
+    <div class="panel config-panel">
+      <div class="alert alert-error" style="display:block">
+        当前未启用 DeepSeek 或未填写 API Key，无法生成文章。请先前往 <a href="/backend/module.php?m=aichat" style="color:var(--pri)">AI 智能客服</a> 完成配置并保存。
+      </div>
+    </div>
+    <?php endif; ?>
+
+    <div class="panel config-panel">
+      <div class="config-group">
+        <h2>第一步 · 生成设置</h2>
+        <div class="config-grid">
+          <div class="form-item full">
+            <label>文章主题 / 关键词 <em>*</em></label>
+            <input type="text" id="aiTopic" placeholder="如：夏季犬猫中暑的预防与急救处理" maxlength="60">
+            <small class="field-tip">一句话描述想写的主题，越具体生成效果越好。</small>
+          </div>
+          <div class="form-item">
+            <label>文章风格</label>
+            <select id="aiStyle">
+              <?php foreach ($styles as $sk => $sv): ?><option value="<?php echo e($sk); ?>"><?php echo e($sv); ?></option><?php endforeach; ?>
+            </select>
+          </div>
+          <div class="form-item">
+            <label>目标字数</label>
+            <select id="aiWords">
+              <option value="800">约 800 字（短文）</option>
+              <option value="1200" selected>约 1200 字（推荐）</option>
+              <option value="1500">约 1500 字（深度）</option>
+            </select>
+          </div>
+          <div class="form-item full">
+            <label>补充要求（可选）</label>
+            <textarea id="aiExtra" rows="2" style="width:100%" placeholder="如：结合贵阳夏季气候特点，重点面向新手养猫人群"></textarea>
+          </div>
+        </div>
+        <div class="form-actions" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+          <button type="button" class="btn-primary" id="aiGenBtn" <?php echo $ready ? '' : 'disabled'; ?>>✨ AI 生成文章</button>
+          <span id="aiGenTip" class="field-tip" style="align-self:center">生成约需 20～60 秒，请耐心等待</span>
+        </div>
+      </div>
+
+      <div class="config-group">
+        <h2>第二步 · 编辑与发布</h2>
+        <div class="config-grid">
+          <div class="form-item full">
+            <label>资讯标题 <em>*</em></label>
+            <input type="text" id="aiTitle" maxlength="120">
+          </div>
+          <div class="form-item">
+            <label>资讯分类</label>
+            <select id="aiCategory">
+              <?php foreach ($cat_opts as $ck2 => $cv2): ?><option value="<?php echo e($ck2); ?>"><?php echo e($cv2); ?></option><?php endforeach; ?>
+            </select>
+          </div>
+          <div class="form-item">
+            <label>发布日期</label>
+            <input type="date" id="aiPubDate" value="<?php echo date('Y-m-d'); ?>">
+          </div>
+          <div class="form-item full">
+            <label>摘要</label>
+            <textarea id="aiSummary" rows="3" maxlength="300" style="width:100%"></textarea>
+            <small class="field-tip">显示在列表与分享卡片中，建议 60～100 字。</small>
+          </div>
+          <div class="form-item full">
+            <label>封面图片</label>
+            <div class="image-field"><input type="text" id="aiCover" class="img-url" value="/assets/images/news-default.jpg" placeholder="可填写图片路径，或点击右侧上传"><label class="img-upload-btn">上传图片<input type="file" id="aiCoverFile" accept="image/*" hidden></label></div>
+            <div class="img-preview"><img src="/assets/images/news-default.jpg" alt="预览"></div>
+            <small class="field-tip">默认使用站内通用资讯配图，可上传或替换后保存；发布后也可在「信息资讯」中修改。</small>
+          </div>
+          <div class="form-item full">
+            <label>正文内容 <em>*</em></label>
+            <div class="we-editor"><div class="we-toolbar"></div><div class="we-body"></div><textarea id="aiContent" class="we-value" hidden></textarea></div>
+          </div>
+        </div>
+        <div class="form-actions" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+          <button type="button" class="btn-primary" id="aiPublishBtn" disabled>✅ 立即发布</button>
+          <button type="button" class="btn-secondary" id="aiDraftBtn" disabled>保存为隐藏草稿</button>
+          <span class="field-tip" style="align-self:center">发布后可在「信息资讯」中继续编辑、上传封面与配图</span>
+        </div>
+      </div>
+    </div>
+
+    <script>
+    window.ADMIN_MODULE = "aiarticle";
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var timer = null;
+      var editor = null;
+      function toast(msg, isErr) {
+        var el = $('adminToast'); if (!el) return;
+        el.textContent = msg;
+        el.className = 'admin-toast show' + (isErr ? ' err' : '');
+        clearTimeout(timer);
+        timer = setTimeout(function () { el.className = 'admin-toast'; }, 4200);
+      }
+      function initEditor() {
+        if (typeof window.wangEditor === 'undefined' || editor) return;
+        var wrap = $('aiContent').parentNode;
+        var tb = wrap ? wrap.querySelector('.we-toolbar') : null;
+        var bd = wrap ? wrap.querySelector('.we-body') : null;
+        if (!tb || !bd) return;
+        editor = new window.wangEditor(tb, bd);
+        editor.config.focus = false;
+        editor.config.zIndex = 10;
+        editor.config.height = 320;
+        editor.config.menus = ['head','bold','fontSize','fontName','italic','underline','strikeThrough','foreColor','backColor','link','list','justify','quote','image','table','undo','redo'];
+        editor.config.fontNames = ['微软雅黑','宋体','黑体','楷体','Arial','Verdana'];
+        editor.config.pasteFilterStyle = true;
+        editor.config.customUploadImg = function (files, insert) {
+          Array.prototype.slice.call(files).forEach(function (file) {
+            var fd = new FormData();
+            fd.append('act', 'upload');
+            fd.append('m', 'news');
+            fd.append('_token', window.ADMIN_CSRF || '');
+            fd.append('file', file);
+            fetch('/backend/ajax.php', { method: 'POST', body: fd })
+              .then(function (r) { return r.json(); })
+              .then(function (res) {
+                if (res.ok && res.url) insert(res.url); else toast(res.msg || '图片上传失败', true);
+              })
+              .catch(function () { toast('图片上传请求失败，请重试', true); });
+          });
+        };
+        editor.create();
+        /* 若 AI 生成结果先于编辑器就绪，初始化后回填内容 */
+        if ($('aiContent').value) editor.txt.html($('aiContent').value);
+      }
+      function bootEditor() {
+        if (typeof window.wangEditor === 'undefined') { setTimeout(bootEditor, 120); return; }
+        initEditor();
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootEditor);
+      } else {
+        bootEditor();
+      }
+
+      /* 封面上传 */
+      $('aiCoverFile').addEventListener('change', function () {
+        var file = this.files[0]; if (!file) return;
+        var fd = new FormData();
+        fd.append('act', 'upload');
+        fd.append('m', 'news');
+        fd.append('_token', window.ADMIN_CSRF || '');
+        fd.append('file', file);
+        toast('图片上传中…');
+        fetch('/backend/ajax.php', { method: 'POST', body: fd })
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            if (!res.ok) { toast(res.msg || '上传失败', true); return; }
+            $('aiCover').value = res.url;
+            document.querySelector('.img-preview').innerHTML = '<img src="' + res.url + '" alt="">';
+            toast('封面图片上传成功');
+          })
+          .catch(function () { toast('上传请求失败，请重试', true); });
+        this.value = '';
+      });
+
+      /* AI 生成 */
+      var genBtn = $('aiGenBtn');
+      genBtn.addEventListener('click', function () {
+        var topic = $('aiTopic').value.trim();
+        if (!topic) { toast('请先填写文章主题或关键词', true); $('aiTopic').focus(); return; }
+        genBtn.disabled = true;
+        $('aiGenTip').textContent = 'AI 正在撰写文章，约需 20～60 秒…';
+        var fd = new FormData();
+        fd.append('_token', window.ADMIN_CSRF || '');
+        fd.append('act', 'ai_article');
+        fd.append('topic', topic);
+        fd.append('style', $('aiStyle').value);
+        fd.append('words', $('aiWords').value);
+        fd.append('extra', $('aiExtra').value.trim());
+        fetch('/backend/ajax.php', { method: 'POST', body: fd })
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            genBtn.disabled = false;
+            $('aiGenTip').textContent = res.ok ? '生成完成，可直接编辑后发布' : '生成失败';
+            if (!res.ok) { toast(res.msg || '生成失败，请重试', true); return; }
+            $('aiTitle').value = res.title || '';
+            $('aiSummary').value = res.summary || '';
+            if (editor) editor.txt.html(res.content || '');
+            $('aiContent').value = res.content || '';
+            $('aiPublishBtn').disabled = false;
+            $('aiDraftBtn').disabled = false;
+            toast('文章生成成功，请检查内容后发布');
+          })
+          .catch(function () {
+            genBtn.disabled = false;
+            $('aiGenTip').textContent = '生成失败';
+            toast('请求失败，请检查网络或登录状态', true);
+          });
+      });
+
+      /* 发布 / 草稿 */
+      function submitArticle(status) {
+        var title = $('aiTitle').value.trim();
+        var html = editor ? (editor.txt.html() || '') : $('aiContent').value;
+        var plain = (editor ? editor.txt.text() : '').replace(/\s+/g, '');
+        if (!title) { toast('请填写资讯标题', true); $('aiTitle').focus(); return; }
+        if (!plain && !/<img\b/i.test(html)) { toast('正文内容为空，请先生成或编辑正文', true); return; }
+        var fd = new FormData();
+        fd.append('_token', window.ADMIN_CSRF || '');
+        fd.append('act', 'save');
+        fd.append('m', 'news');
+        fd.append('id', '0');
+        fd.append('title', title);
+        fd.append('category', $('aiCategory').value);
+        fd.append('summary', $('aiSummary').value.trim());
+        fd.append('content', html);
+        fd.append('cover', $('aiCover').value.trim());
+        fd.append('published_at', $('aiPubDate').value);
+        fd.append('sort', '0');
+        fd.append('status', String(status));
+        var btn = status === 1 ? $('aiPublishBtn') : $('aiDraftBtn');
+        btn.disabled = true;
+        fetch('/backend/ajax.php', { method: 'POST', body: fd })
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            btn.disabled = false;
+            if (res.ok) {
+              toast(status === 1 ? '文章已发布到「信息资讯」' : '已保存为隐藏草稿');
+              setTimeout(function () { location.href = '/backend/module.php?m=news'; }, 900);
+            } else {
+              toast(res.msg || '保存失败，请重试', true);
+            }
+          })
+          .catch(function () { btn.disabled = false; toast('请求失败，请检查网络或登录状态', true); });
+      }
+      $('aiPublishBtn').addEventListener('click', function () { submitArticle(1); });
+      $('aiDraftBtn').addEventListener('click', function () { submitArticle(0); });
+    })();
+    </script>
+    <?php
+    echo '<script>window.ADMIN_MODULE = "aiarticle";</script>';
+    include __DIR__ . '/footer.php';
+    exit;
+}
+
 if ($mod === 'aichat') {
     $admin_title = 'AI 智能客服';
     $acfg = ai_get_config();

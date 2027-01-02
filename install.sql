@@ -290,6 +290,7 @@ INSERT INTO `site_config` (`cfg_key`,`cfg_value`,`cfg_group`,`sort`) VALUES
 ('xiaohongshu_qr','','contact',11),
 ('weibo','ackpet','contact',12),
 ('weibo_qr','','contact',13),
+('friend_links','中国兽医协会|https://www.cvma.org.cn\n波奇网|https://www.boqii.com\n狗民网|https://www.goumin.com','contact',14),
 ('icp','黔ICP备2022000000号-1','contact',20),
 ('police_record','贵公网安备52011302004984号','contact',21),
 ('police_code','52011302004984','contact',22),

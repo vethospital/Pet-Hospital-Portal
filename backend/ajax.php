@@ -9,7 +9,7 @@ if (!csrf_check()) json_out(array('ok' => false, 'msg' => '安全校验失败，
 $act = $_POST['act'] ?? $_GET['act'] ?? '';
 $mod = $_POST['m'] ?? $_GET['m'] ?? '';
 $schema = admin_module($mod);
-if (!$schema && !in_array($act, array('config_save', 'upload', 'notify_test', 'baidu_save', 'baidu_push', 'baidu_sitemap', 'baidu_clear_logs', 'ai_save', 'ai_test'), true)) json_out(array('ok' => false, 'msg' => '无效模块'), 400);
+if (!$schema && !in_array($act, array('config_save', 'upload', 'notify_test', 'baidu_save', 'baidu_push', 'baidu_sitemap', 'baidu_clear_logs', 'ai_save', 'ai_test', 'ai_article'), true)) json_out(array('ok' => false, 'msg' => '无效模块'), 400);
 $table = $schema['table'] ?? '';
 
 /** 获取表真实字段，避免写入不存在的列 */
@@ -202,6 +202,17 @@ try {
                 'temperature' => $ac['temperature'] ?? '',
             ));
             json_out(array('ok' => $res['ok'], 'msg' => $res['ok'] ? '连接成功：' . $res['reply'] : $res['msg'], 'reply' => $res['reply'] ?? ''));
+
+        case 'ai_article':
+            $params = array(
+                'topic'   => trim((string)($_POST['topic'] ?? '')),
+                'style'   => trim((string)($_POST['style'] ?? 'science')),
+                'words'   => (int)($_POST['words'] ?? 1200),
+                'extra'   => trim((string)($_POST['extra'] ?? '')),
+            );
+            if ($params['topic'] === '') json_out(array('ok' => false, 'msg' => '请填写文章主题或关键词'));
+            $res = ai_generate_article($params);
+            json_out($res);
 
         default:
             json_out(array('ok' => false, 'msg' => '未知操作'), 400);

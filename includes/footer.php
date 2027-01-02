@@ -102,23 +102,33 @@ $footer_socials = array(
     </div>
   </div>
   <?php
-  /* 全站社交分享条：详情页已有正文工具栏，此处不重复输出 */
-  if (empty($page_og_type) || $page_og_type !== 'article'):
-    $fs_title = isset($page_og_title) ? $page_og_title : ((isset($nav_active) && $nav_active === 'index') ? cfg('site_name') : (isset($page_title) ? $page_title . ' - ' . cfg('site_name') : cfg('site_name')));
-    $fs_desc  = isset($page_desc) ? $page_desc : cfg('slogan');
-    $fs_img   = isset($page_share_image) && trim((string)$page_share_image) !== '' ? $page_share_image : (isset($page_image) ? $page_image : default_share_image());
+  /* 页脚友情链接条：后台「站点设置 → 联系方式与页脚 → 友情链接」可配置，每行一条「名称|网址」，留空则不显示 */
+  $fl_raw = trim((string)cfg('friend_links'));
+  $fl_items = array();
+  if ($fl_raw !== '') {
+    foreach (preg_split('/\r\n|\r|\n/', $fl_raw) as $fl_line) {
+      $fl_line = trim($fl_line);
+      if ($fl_line === '') continue;
+      $fl_pos = strpos($fl_line, '|');
+      if ($fl_pos !== false) {
+        $fl_name = trim(substr($fl_line, 0, $fl_pos));
+        $fl_url  = trim(substr($fl_line, $fl_pos + 1));
+      } else {
+        $fl_name = $fl_line;
+        $fl_url  = '';
+      }
+      if ($fl_name === '') continue;
+      $fl_items[] = array('name' => $fl_name, 'url' => $fl_url);
+    }
+  }
+  if ($fl_items):
   ?>
   <div class="footer-share-row">
-    <div class="container footer-share" data-share-group
-         data-share-url="<?php echo e(current_page_url()); ?>"
-         data-share-title="<?php echo e($fs_title); ?>"
-         data-share-summary="<?php echo e($fs_desc); ?>"
-         data-share-pic="<?php echo e(abs_url($fs_img)); ?>">
-      <span class="fs-label">分享本页：</span>
-      <button type="button" class="fs-btn" data-share="wechat" title="分享到微信">微信</button>
-      <button type="button" class="fs-btn" data-share="weibo" title="分享到新浪微博">微博</button>
-      <button type="button" class="fs-btn" data-share="qzone" title="分享到QQ空间">QQ空间</button>
-      <button type="button" class="fs-btn" data-share="copy" title="复制标题与链接">复制链接</button>
+    <div class="container footer-share footer-links">
+      <span class="fs-label">友情链接：</span>
+      <?php foreach ($fl_items as $fl): ?>
+      <a class="fs-btn" href="<?php echo e($fl['url'] !== '' ? $fl['url'] : 'javascript:;'); ?>"<?php echo $fl['url'] !== '' ? ' target="_blank" rel="noopener nofollow"' : ''; ?>><?php echo e($fl['name']); ?></a>
+      <?php endforeach; ?>
     </div>
   </div>
   <?php endif; ?>
